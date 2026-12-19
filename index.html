@@ -85,6 +85,7 @@ main{flex:1;padding:8px 18px 110px}
 .gal{position:relative;aspect-ratio:4/5;max-height:62vh;margin:0 auto 8px;border-radius:22px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
 .gal figure{position:absolute;inset:0;margin:0}
 .gal .bars{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:6px;z-index:2}.gal .bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}.gal .bars i.on{background:#fff}
+.skystrip{position:sticky;top:0;z-index:5;background:#0c1236;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:4px 4px 6px;margin:0 -4px 8px;box-shadow:0 8px 16px rgba(4,7,22,.6)}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .ptile{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .ptile img{width:100%;height:100%;object-fit:cover;display:block}
@@ -321,14 +322,17 @@ function constellation(list,w=360,h=130){if(list.length===3&&list.every(x=>STARS
 /* Every value has its own spot on a fixed star map plus a small tail of minor stars, so each set of 3 draws a different shape. */
 const ANCH={Family:[.10,.20],Faith:[.42,.04],Ambition:[.78,.14],Travel:[.98,.40],Loyalty:[.02,.62],Creativity:[.31,.47],Health:[.62,.36],Music:[.81,.60],Adventure:[.90,.92],Kindness:[.16,.96],Humor:[.47,.78],Growth:[.66,.99]};
 const TAIL=Object.fromEntries(STARS.map((v,i)=>{let r=[...v].reduce((a,c)=>(a*33+c.charCodeAt(0))%9973,17+i);const rn=()=>((r=(r*7919+13)%9973)/9973);const a1=rn()*6.283,a2=a1+(rn()-.5)*2.2;const d1=.05+rn()*.04,d2=.04+rn()*.03;return[v,[[Math.cos(a1)*d1,Math.sin(a1)*d1],[Math.cos(a1)*d1+Math.cos(a2)*d2,Math.sin(a1)*d1+Math.sin(a2)*d2]]]}));
-function valueSky(list,w,h,hl,fs){h=Math.max(h,hl?150:170);fs=fs||12;const o=ord(list);const main=o.map(v=>({v,x:ANCH[v][0],y:ANCH[v][1]}));const minor=main.flatMap(m=>TAIL[m.v].map((t,j)=>({x:m.x+t[0],y:m.y+t[1],from:j?null:m,j})));
+function valueSky(list,w,h,hl,fs){h=hl?h:Math.max(h,170);fs=fs||12;const o=ord(list);const main=o.map(v=>({v,x:ANCH[v][0],y:ANCH[v][1]}));const minor=main.flatMap(m=>TAIL[m.v].map((t,j)=>({x:m.x+t[0],y:m.y+t[1],from:j?null:m,j})));
  const all=[...main,...minor],xs=all.map(p=>p.x),ys=all.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const px=hl?40:52,pt=28,pb=26,dx=Math.max(x1-x0,.01),dy=Math.max(y1-y0,.01);let sx=(w-2*px)/dx,sy=(h-pt-pb)/dy;if(sx>sy*1.6)sx=sy*1.6;if(sy>sx*1.6)sy=sx*1.6;const ox=(w-dx*sx)/2,oy=pt+((h-pt-pb)-dy*sy)/2;
+ const px=hl?40:52,pt=hl&&h<130?18:28,pb=hl&&h<130?8:26,dx=Math.max(x1-x0,.01),dy=Math.max(y1-y0,.01);let sx=(w-2*px)/dx,sy=(h-pt-pb)/dy;if(sx>sy*1.6)sx=sy*1.6;if(sy>sx*1.6)sy=sx*1.6;const ox=(w-dx*sx)/2,oy=pt+((h-pt-pb)-dy*sy)/2;
  const X=p=>(ox+(p.x-x0)*sx).toFixed(1),Y=p=>(oy+(p.y-y0)*sy).toFixed(1);
  main.forEach(m=>{m.below=main.some(n=>n!==m&&Math.abs(+X(n)-+X(m))<80&&+Y(m)-+Y(n)>0&&+Y(m)-+Y(n)<30)});
  let L='';for(let i=1;i<main.length;i++)L+=`<line x1="${X(main[i-1])}" y1="${Y(main[i-1])}" x2="${X(main[i])}" y2="${Y(main[i])}" stroke="#8fb4ff" stroke-opacity=".6"/>`;
  main.forEach((m,k)=>{const t=minor.slice(k*2,k*2+2);L+=`<line x1="${X(m)}" y1="${Y(m)}" x2="${X(t[0])}" y2="${Y(t[0])}" stroke="#8fb4ff" stroke-opacity=".35"/><line x1="${X(t[0])}" y1="${Y(t[0])}" x2="${X(t[1])}" y2="${Y(t[1])}" stroke="#8fb4ff" stroke-opacity=".25"/>`});
  return `<svg class="constel" viewBox="0 0 ${w} ${h}" role="img" aria-label="Your constellation: ${esc(o.join(', '))}">${L}${minor.map(p=>`<circle cx="${X(p)}" cy="${Y(p)}" r="2.2" fill="#dfe6ff" opacity=".75"/>`).join('')}${main.map(p=>{const on=hl&&hl.includes(p.v),c=on?'#ff7d9c':'#fff';return `<circle cx="${X(p)}" cy="${Y(p)}" r="${on?13:11}" fill="${c}" opacity="${on?.25:.1}"/><circle cx="${X(p)}" cy="${Y(p)}" r="5" fill="${c}"/><text x="${X(p)}" y="${(+Y(p)+(p.below?21:-11)).toFixed(1)}" fill="${on?'#ffd6e0':'#b4b8dc'}" font-weight="${on?700:400}" font-size="${fs}" text-anchor="middle" font-family="Inter">${esc(p.v)}</text>`}).join('')}</svg>`}
+function skyStrip(p){const mine=[...me.stars];if(mine.length!==3)return'';const sh=p.stars.filter(x=>mine.includes(x));
+ const col=(lab,list)=>`<div style="text-align:center;min-width:0"><div class="tiny" style="font-size:11px">${lab}</div>${valueSky(list,200,96,sh,13)}</div>`;
+ return `<div class="skystrip"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${col('You',mine)}${col(esc(p.name),p.stars)}</div><div class="tiny" style="text-align:center;font-size:11px;margin-top:-2px">${sh.length?`<span style="color:#ff7d9c">●</span> ${esc(andList(sh))} in both skies`:'No shared stars: you each bring something new'}</div></div>`}
 function skyCompare(p){const mine=[...me.stars];if(mine.length!==3)return constellation(p.stars);const sh=p.stars.filter(x=>mine.includes(x));
  const col=(lab,list,nm)=>`<div style="text-align:center;min-width:0"><div class="tiny" style="margin-bottom:2px">${lab}</div>${valueSky(list,200,150,sh,13)}<div class="tiny" style="color:#ffd6e0;line-height:1.3">${esc(nm)}</div></div>`;
  return `<div class="card" style="padding:12px 10px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${col('Your sky',mine,cname(mine))}${col(esc(p.name)+"'s sky",p.stars,cname(p.stars))}</div><p class="tiny" style="text-align:center;margin:8px 0 0">${sh.length?`<span style="color:#ff7d9c">●</span> ${esc(andList(sh))} glow${sh.length===1?'s':''} in both skies`:'No shared stars, so you would each bring something new'}</p></div>`}
@@ -510,12 +514,14 @@ V.profile=()=>{const p=person(state.person),ft=state.pfrom==='tonight'&&!decided
 V.chat=()=>{const p=person(state.person),m=chats[p.id]||[],bk=booked(p.id);if(bk)return `<section class="fade">
  <button class="btn ghost small" data-go="${state.from==='dates'?'dates':'matches'}" style="margin:6px 0 4px">← Back</button>
  <div class="chathead"><button data-view="${p.id}" style="background:none;border:0;padding:0" aria-label="View ${esc(p.name)}'s profile">${av(p,48)}</button><div style="flex:1"><b>${esc(p.name)}</b><div class="tiny">${esc(bk.idea.t)} · ${esc(bk.slot)}</div></div></div>
+ ${skyStrip(p)}
  <p class="tiny">You have a date, so the chat stays open. Keep talking, share plans, or send a heads-up if you're running late.</p>
  <div class="msgs" aria-live="polite">${m.map(x=>`<div class="msg ${x.me?'mine':''}">${esc(x.t)}</div>`).join('')||'<p class="muted">Say hi, confirm the plan, or just keep the conversation going.</p>'}</div>
  <div class="compose"><input id="msg" maxlength="280" placeholder="Message ${esc(p.name)}" autocomplete="off"><button class="btn small" data-send>Send</button></div>
 </section>`;const l=left(p.id),h=hrsLeft(p.id),out=h<=0,low=l<=4||h<=12;return `<section class="fade">
  <button class="btn ghost small" data-go="matches" style="margin:6px 0 4px">← Back</button>
  <div class="chathead"><button data-view="${p.id}" style="background:none;border:0;padding:0" aria-label="View ${esc(p.name)}'s profile">${av(p,48)}</button><div style="flex:1"><b>${esc(p.name)}</b><div class="tiny">${out?'72-hour window closed':l>0?`${l} of ${CAP} messages left · ${started[p.id]?`${h}h left`:'72h clock starts at first message'}`:'Messages used up'}</div></div>${l>0&&!out&&!low?`<button class="btn small" data-offer="${p.id}">Offer a date</button>`:''}</div>
+ ${skyStrip(p)}
  <div class="meter ${low?'low':''}" aria-hidden="true">${Array.from({length:CAP},(_,i)=>`<i class="${i<m.length?'used':''}"></i>`).join('')}</div>
  <p class="tiny">${CAP} messages or ${HRS} hours, whichever comes first. Then it's a date or a kind pass. No pen pals.</p>
  <div class="msgs" aria-live="polite">${m.map(x=>`<div class="msg ${x.me?'mine':''}">${esc(x.t)}</div>`).join('')||'<p class="muted">Say hi. Keep it short, save the good stuff for the date.</p>'}</div>
