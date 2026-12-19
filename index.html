@@ -79,6 +79,7 @@ main{flex:1;padding:8px 18px 110px}
 
 <style>
 .mcard{display:flex;gap:14px;align-items:center}
+.sup{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4;font-family:inherit;white-space:nowrap;letter-spacing:.02em;color:#3a2a00;background:linear-gradient(135deg,#ffe9a8,#f5c451);box-shadow:0 0 12px rgba(245,196,81,.45)}
 .av.ph{background-size:cover!important;background-position:center 20%!important}
 .phi{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .phi img{width:96%;max-width:440px;display:block;margin-bottom:-2%}
@@ -265,15 +266,17 @@ function mixHtml(p){const mine=[...me.stars],theirs=p.stars,sh=theirs.filter(x=>
  mine.filter(a=>!sh.includes(a)).forEach(a=>theirs.filter(b=>!sh.includes(b)).forEach(b=>{const t=PAIRS[a+'|'+b]||PAIRS[b+'|'+a];if(t&&L.length<4)L.push(esc(t))}));
  if(L.length<2){const a=mine.find(x=>!sh.includes(x)),b=theirs.find(x=>!sh.includes(x));if(a&&b)L.push(`Your ${esc(a)} and their ${esc(b)} add something new to each other's sky.`)}
  if(mine.length!==3)return `<div class="card"><div class="tiny">${esc(p.name)}'s constellation</div><div class="cname">${esc(cname(theirs))}</div></div>`;return `<div class="card"><p class="q" style="margin-top:0">How your skies mix</p><ul class="mix muted" style="margin:0;padding-left:18px">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
-const me={name:'',age:'',hood:'',showme:'',stars:new Set(),budget:'$$',vibe:'Active',looking:'',kids:'',faith:'',dist:'10 mi',amin:'',amax:'',prompt:'',photo:null,photoAt:null,extra:[],order:[]};
+/* Supporter star: shown on the profile of anyone who has tipped. It unlocks nothing; it's a thank-you. */
+const supBadge=x=>x&&x.supporter?'<span class="sup" title="Tipped to keep Night Sky free">Supporter ✦</span>':'';
+const me={supporter:false,name:'',age:'',hood:'',showme:'',stars:new Set(),budget:'$$',vibe:'Active',looking:'',kids:'',faith:'',dist:'10 mi',amin:'',amax:'',prompt:'',photo:null,photoAt:null,extra:[],order:[]};
 // g: w/m. likes: already interested in you (instant match). late: says yes a few seconds after you do.
 const people=[
- {id:'maya',g:'w',likes:true,name:'Maya',age:29,hood:'3 mi away',col:'#c2577a',stars:['Family','Health','Travel'],prompt:'Best first date I ever had was a farmers market and a long walk. No phones.',dates:12,show:'12/12',resp:4.9,photo:'100%',verified:'Dec 2026',looking:'A relationship'},
+ {id:'maya',g:'w',likes:true,supporter:true,name:'Maya',age:29,hood:'3 mi away',col:'#c2577a',stars:['Family','Health','Travel'],prompt:'Best first date I ever had was a farmers market and a long walk. No phones.',dates:12,show:'12/12',resp:4.9,photo:'100%',verified:'Dec 2026',looking:'A relationship'},
  {id:'jess',g:'w',late:true,name:'Jess',age:31,hood:'4 mi away',col:'#4f7bd8',stars:['Ambition','Humor','Adventure'],prompt:'Will challenge you to mini golf and lose gracefully. Probably.',dates:7,show:'7/7',resp:4.8,photo:'100%',verified:'Nov 2026',looking:'A relationship'},
  {id:'rae',g:'w',name:'Rae',age:27,hood:'5 mi away',col:'#9a6ad6',stars:['Creativity','Music','Growth'],prompt:'Record store, then whatever the guy at the counter recommends for dinner.',dates:4,show:'4/4',resp:4.7,photo:'100%',verified:'Dec 2026',looking:'Open to see'},
  {id:'dani',g:'w',likes:true,name:'Dani',age:28,hood:'4 mi away',col:'#2f9e8f',stars:['Family','Faith','Kindness'],prompt:'Looking for someone who shows up, on time and in life.',dates:3,show:'3/3',resp:5.0,photo:'100%',verified:'Dec 2026',looking:'Marriage'},
  {id:'nina',g:'w',name:'Nina',age:33,hood:'7 mi away',col:'#d08a3c',stars:['Adventure','Loyalty','Travel'],prompt:'Kayak at sunrise, coffee after. I promise I am a morning person.',dates:9,show:'9/9',resp:4.9,photo:'100%',verified:'Oct 2026',looking:'A relationship'},
- {id:'leo',g:'m',likes:true,name:'Leo',age:32,hood:'3 mi away',col:'#3d7fbf',stars:['Family','Ambition','Health'],prompt:'Saturday run club, then the best breakfast sandwich in town.',dates:6,show:'6/6',resp:4.9,photo:'100%',verified:'Dec 2026',looking:'A relationship'},
+ {id:'leo',g:'m',likes:true,supporter:true,name:'Leo',age:32,hood:'3 mi away',col:'#3d7fbf',stars:['Family','Ambition','Health'],prompt:'Saturday run club, then the best breakfast sandwich in town.',dates:6,show:'6/6',resp:4.9,photo:'100%',verified:'Dec 2026',looking:'A relationship'},
  {id:'marcus',g:'m',late:true,name:'Marcus',age:30,hood:'4 mi away',col:'#b4563f',stars:['Humor','Music','Kindness'],prompt:'Live music on a weeknight. I will absolutely dance badly.',dates:5,show:'5/5',resp:4.8,photo:'100%',verified:'Nov 2026',looking:'Open to see'},
  {id:'eli',g:'m',name:'Eli',age:29,hood:'6 mi away',col:'#4c9a6a',stars:['Faith','Growth','Adventure'],prompt:'Pick a trail, I will pack the snacks.',dates:2,show:'2/2',resp:5.0,photo:'100%',verified:'Dec 2026',looking:'Marriage'},
  {id:'sam',g:'m',likes:true,name:'Sam',age:34,hood:'4 mi away',col:'#7a62c9',stars:['Creativity','Travel','Loyalty'],prompt:'Cooking class where we both pretend we know what a roux is.',dates:8,show:'8/8',resp:4.7,photo:'100%',verified:'Oct 2026',looking:'A relationship'}
@@ -498,7 +501,7 @@ V.matches=()=>{seenMatches=true;return `<section class="fade">
 V.profile=()=>{const p=person(state.person),ft=state.pfrom==='tonight'&&!decided[p.id],c=p.caps||[];const fig=i=>`<figure class="vph">${photo(p,i)}<figcaption>${esc(c[i]||'')}${i===0?' · Live photo '+esc(p.verified):''}</figcaption></figure>`;return `<section class="fade" ${ft?'id="pswipe" style="padding-bottom:110px"':''}>${ft?'<span class="stamp yes">INTERESTED</span><span class="stamp no">PASS</span>':''}
  <button class="btn ghost small" data-go="${state.pfrom==='tonight'?'tonight':'matches'}" style="margin:6px 0 4px">← Back</button>
  ${fig(0)}
- <div class="mcard"><div><h1 style="font-size:32px">${esc(p.name)}, ${p.age}</h1><div class="muted">${esc(p.hood)} · ${esc(p.looking)}</div></div></div>
+ <div class="mcard"><div><h1 style="font-size:32px">${esc(p.name)}, ${p.age}${supBadge(p)}</h1><div class="muted">${esc(p.hood)} · ${esc(p.looking)}</div></div></div>
  <div class="facts">${p.job?`<span>💼 ${esc(p.job)}</span>`:''}${p.from?`<span>📍 ${esc(p.from)}</span>`:''}</div>
  <p class="prompt">"${esc(p.prompt)}"</p>
  ${fig(1)}
@@ -596,6 +599,14 @@ V.check=()=>{const d=dates[state.check],p=person(d.who);const yn=(k,opts)=>`<div
 </section>`};
 
 let amt=10,payBy='apple';
+V.thanks=()=>{const t=state.tipped||{amt:0,by:''};return `<section class="fade result" style="padding-top:28px">
+ ${constellation(['You','Night Sky','Everyone'],360,110)}
+ <h1 style="font-size:32px">Thank you ✦</h1>
+ <p class="muted">Your $${t.amt} tip${t.by?' with '+esc(t.by):''} keeps Night Sky free, with no ads and no paywalls, for everyone looking for something real.</p>
+ <div class="card" style="text-align:center"><div style="margin-bottom:8px">${supBadge({supporter:true})}</div><div class="tiny">Your profile now shows a Supporter star. It's just our way of saying thanks; it doesn't change who sees you.</div></div>
+ <button class="btn" data-go="dates">Back to Dates</button>
+ <button class="btn ghost" data-go="me" style="margin-top:10px">See my profile</button>
+</section>`};
 V.give=()=>`<section class="fade result" style="padding-top:20px">
  ${constellation(['You','Them','A real date'],360,110)}
  <h1 style="font-size:30px">Glad you went out.</h1>
@@ -605,11 +616,11 @@ V.give=()=>`<section class="fade result" style="padding-top:20px">
  <p class="q" style="margin-top:6px">Pay with</p><div class="pay">${[['apple','Apple Pay'],['google','Google Pay'],['card','Card']].map(([k,l])=>`<button data-pay="${k}" aria-pressed="${payBy===k}">${l}</button>`).join('')}</div>
  <button class="btn" data-give>Tip $${amt||0}</button>
  <button class="btn ghost" data-go="dates" style="margin-top:10px">Not now</button>
- <p class="tiny">Totally optional, always. Night Sky stays free either way. Prototype: no payment is taken.</p>
+ <p class="tiny">Totally optional, always. Night Sky stays free either way. Tippers get a little Supporter ✦ on their profile as our thank-you. Prototype: no payment is taken.</p>
 </section>`;
 
 V.me=()=>`<section class="fade">
- <div class="mcard" style="margin-top:12px">${me.photo?`<img src="${myFirst()}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none">`:av({name:me.name||'Y',col:'#ff7d9c'},72)}<div><h1 style="font-size:30px">${esc(me.name||'You')}</h1><div class="muted">${esc(me.looking)}</div></div></div>
+ <div class="mcard" style="margin-top:12px">${me.photo?`<img src="${myFirst()}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none">`:av({name:me.name||'Y',col:'#ff7d9c'},72)}<div><h1 style="font-size:30px">${esc(me.name||'You')}${supBadge(me)}</h1><div class="muted">${esc(me.looking)}</div></div></div>
  ${constellation([...me.stars])}
  ${cmeaning([...me.stars])}
  <div class="card"><h3 style="font-size:18px">Your reliability</h3><div class="rel"><div><b>1/1</b><span>Showed up</span></div><div><b>5.0<small style="font-size:.6em;opacity:.7">/5</small></b><span>Respectful</span></div><div><b>100%</b><span>Looks like photos</span></div></div><div class="tiny">Builds with every real date. Cancel 24h ahead and it never counts against you.</div></div>
@@ -692,7 +703,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(d.amt){amt=+d.amt;state.other=false;render()}
  else if('other' in d){state.other=true;render();setTimeout(()=>$('#f-other')?.focus(),30)}
  else if(d.pay){payBy=d.pay;keep()}
- else if('give' in d){if(!(amt>0)){toast('Enter an amount, or tap Not now.');return}state.other=false;toast(`Thanks for the $${amt} tip with ${{apple:'Apple Pay',google:'Google Pay',card:'your card'}[payBy]}. It keeps the stars out for everyone.`);go('dates')}
+ else if('give' in d){if(!(amt>0)){toast('Enter an amount, or tap Not now.');return}state.other=false;me.supporter=true;state.tipped={amt,by:{apple:'Apple Pay',google:'Google Pay',card:'your card'}[payBy]};go('thanks')}
  else if('together' in d)toast('Congrats! Both profiles retire to the Constellation.');
 });
 function keep(){const y=scrollY;render();app.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'));scrollTo(0,y)}
