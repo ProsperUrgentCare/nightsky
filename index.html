@@ -267,7 +267,7 @@ function mixHtml(p){const mine=[...me.stars],theirs=p.stars,sh=theirs.filter(x=>
  if(L.length<2){const a=mine.find(x=>!sh.includes(x)),b=theirs.find(x=>!sh.includes(x));if(a&&b)L.push(`Your ${esc(a)} and their ${esc(b)} add something new to each other's sky.`)}
  if(mine.length!==3)return `<div class="card"><div class="tiny">${esc(p.name)}'s constellation</div><div class="cname">${esc(cname(theirs))}</div></div>`;return `<div class="card"><p class="q" style="margin-top:0">How your skies mix</p><ul class="mix muted" style="margin:0;padding-left:18px">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
 /* Supporter star: shown on the profile of anyone who has tipped. It unlocks nothing; it's a thank-you. */
-const supBadge=x=>x&&x.supporter?'<span class="sup" title="Tipped to keep Night Sky free">Supporter ✦</span>':'';
+const supBadge=x=>x&&x.supporter?'<span class="sup" title="Helped build Night Sky with a tip">Supporter ✦</span>':'';
 const me={supporter:false,name:'',age:'',hood:'',showme:'',stars:new Set(),budget:'$$',vibe:'Active',looking:'',kids:'',faith:'',dist:'10 mi',amin:'',amax:'',prompt:'',photo:null,photoAt:null,extra:[],order:[]};
 // g: w/m. likes: already interested in you (instant match). late: says yes a few seconds after you do.
 const people=[
@@ -600,23 +600,23 @@ V.check=()=>{const d=dates[state.check],p=person(d.who);const yn=(k,opts)=>`<div
 
 let amt=10,payBy='apple';
 V.thanks=()=>{const t=state.tipped||{amt:0,by:''};return `<section class="fade result" style="padding-top:28px">
- ${constellation(['You','Night Sky','Everyone'],360,110)}
+ ${constellation(['You','Your city','Everyone'],360,110)}
  <h1 style="font-size:32px">Thank you ✦</h1>
- <p class="muted">Your $${t.amt} tip${t.by?' with '+esc(t.by):''} keeps Night Sky free, with no ads and no paywalls, for everyone looking for something real.</p>
- <div class="card" style="text-align:center"><div style="margin-bottom:8px">${supBadge({supporter:true})}</div><div class="tiny">Your profile now shows a Supporter star. It's just our way of saying thanks; it doesn't change who sees you.</div></div>
+ <p class="muted">Your $${t.amt} tip${t.by?' with '+esc(t.by):''} goes to running Night Sky and growing it, so there are more real people near you and near everyone else looking for something real. The big apps profit when you stay single. We only grow when people meet, and you just helped build that.</p>
+ <div class="card" style="text-align:center"><div style="margin-bottom:8px">${supBadge({supporter:true})}</div><div class="tiny">Your profile now shows a Supporter star: you helped build this. It doesn't change who sees you or who you see.</div></div>
  <button class="btn" data-go="dates">Back to Dates</button>
  <button class="btn ghost" data-go="me" style="margin-top:10px">See my profile</button>
 </section>`};
 V.give=()=>`<section class="fade result" style="padding-top:20px">
  ${constellation(['You','Them','A real date'],360,110)}
  <h1 style="font-size:30px">Glad you went out.</h1>
- <p class="muted">Night Sky is free, with no ads and no subscriptions. If tonight was worth it, leave a tip. It's how we stay free for everyone.</p>
+ <p class="muted">The big apps make their money when dating doesn't work: paywalls, boosts and endless swiping. Night Sky only works if people actually meet, and it runs on tips from people like you. Every tip pays to run the app and to bring more real people into it near you, so the network gets better for everyone.</p>
  <div class="amounts">${[5,10,20].map(a=>`<button data-amt="${a}" aria-pressed="${amt===a&&!state.other}">$${a}</button>`).join('')}<button data-other aria-pressed="${!!state.other}" style="font-size:16px">Other</button></div>
  ${state.other?`<label class="q" for="f-other" style="display:block">Your amount</label><input id="f-other" class="inp" inputmode="decimal" placeholder="$" value="${amt||''}" style="margin-bottom:6px">`:''}
  <p class="q" style="margin-top:6px">Pay with</p><div class="pay">${[['apple','Apple Pay'],['google','Google Pay'],['card','Card']].map(([k,l])=>`<button data-pay="${k}" aria-pressed="${payBy===k}">${l}</button>`).join('')}</div>
  <button class="btn" data-give>Tip $${amt||0}</button>
  <button class="btn ghost" data-go="dates" style="margin-top:10px">Not now</button>
- <p class="tiny">Totally optional, always. Night Sky stays free either way. Tippers get a little Supporter ✦ on their profile as our thank-you. Prototype: no payment is taken.</p>
+ <p class="tiny">Totally optional, always. Nothing is locked behind a tip, and nothing changes if you skip it. Tippers get a Supporter ✦ on their profile. Prototype: no payment is taken.</p>
 </section>`;
 
 V.me=()=>`<section class="fade">
