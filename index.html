@@ -737,7 +737,9 @@ $('#fbBtn').addEventListener('click',()=>{if($('#fbSheet'))return;const d=docume
   if(!t){toast('Write a quick note first.');return}if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('That email doesn\'t look right. Fix it or leave it blank.');return}
   b.disabled=true;b.textContent='Sending…';
   const body={message:t,screen:state.tab||'welcome',device:navigator.userAgent.slice(0,160),_subject:'Night Sky feedback',_template:'box',_captcha:'false'};if(em){body.email=em;body._replyto=em;body._autoresponse=FB_REPLY}
-  try{const r=await fetch('https://formsubmit.co/ajax/'+FB_TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==='false')throw new Error(j.message||'send failed');
+  /* FormSubmit can take a while to answer even though the email goes out, so the request keeps going in the background (keepalive) and the person sees the thank-you after a few seconds at most. A quick, clear failure still shows the error. */
+  const req=fetch('https://formsubmit.co/ajax/'+FB_TO,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==='false')throw new Error(j.message||'send failed');return true});req.catch(()=>{});
+  try{await Promise.race([req,new Promise(res=>setTimeout(res,4000))]);
    d.querySelector('.fbbox').innerHTML=`<h2 style="font-size:24px;margin:0 0 8px">Got it, thank you ✦</h2><p class="muted" style="margin:0 0 10px">A real human will review your feedback ASAP${em?' and let you know. We just emailed you a confirmation.':'. Leave your email next time if you\'d like to hear back.'}</p><button class="btn" id="fbClose">Done</button>`}
   catch(e){b.disabled=false;b.textContent='Send feedback';toast('Couldn\'t send right now. Check your connection and try again.')}};
  setTimeout(()=>d.querySelector('#fbTxt').focus(),50)});
