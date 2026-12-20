@@ -10,6 +10,12 @@
 <meta property="og:url" content="https://nightskydating.com">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#080d24">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Night Sky">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080d24'/%3E%3Cpath d='M22 30l2.4 6.6L31 39l-6.6 2.4L22 48l-2.4-6.6L13 39l6.6-2.4z' fill='%23fff'/%3E%3Cpath d='M42 30l2.4 6.6L51 39l-6.6 2.4L42 48l-2.4-6.6L33 39l6.6-2.4z' fill='%23ff7d9c'/%3E%3C/svg%3E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20width%3D%22150%22%20height%3D%22150%22%20rx%3D%2232%22%20fill%3D%22%230b1130%22/%3E%3Cg%20transform%3D%22translate%280%2C10%29%22%3E%3Cpolygon%20points%3D%2214%2C38%2057.3%2C83%2062.7%2C77%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.55%22/%3E%3Cpolygon%20points%3D%22136%2C38%2092.7%2C83%2087.3%2C77%22%20fill%3D%22%23ff7d9c%22%20fill-opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M60%2068%20L63.5%2076.5%20L72%2080%20L63.5%2083.5%20L60%2092%20L56.5%2083.5%20L48%2080%20L56.5%2076.5Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M90%2068%20L93.5%2076.5%20L102%2080%20L93.5%2083.5%20L90%2092%20L86.5%2083.5%20L78%2080%20L86.5%2076.5Z%22%20fill%3D%22%23ff7d9c%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,6 +51,7 @@ main{flex:1;padding:8px 18px 110px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>.btn{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
+.inst{display:flex;gap:14px;align-items:flex-start}.inst img{width:56px;height:56px;border-radius:13px;flex:none}.inst ol{margin:6px 0 0;padding-left:20px}.inst li{margin:4px 0}.inst .k{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:13px;vertical-align:-2px}
 .muted{color:var(--dim)}
 .tiny{font-size:13px;color:var(--dim)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:14px;background:transparent;color:var(--ink);min-height:40px;margin:0 6px 8px 0}
@@ -384,6 +391,7 @@ V.welcome=()=>`<section class="hero fade">
   <p style="margin:10px 0 0;font-weight:700">They have billions in ad budgets. We have each other. It only works if we move together.</p>
  </div>
  <button class="btn" data-go="pact">Join the movement</button>
+ ${installCard()}
  <p class="tiny" style="text-align:center;margin:18px auto 0;max-width:320px">Our mark is two stars a moment before they meet: Vega and Altair, the Weaver and the Cowherd. In the old story they're lovers split by the Milky Way who cross the sky to find each other.</p>
  <p class="tiny" style="text-align:center;margin-top:10px">Tester preview. Profiles and dates are sample content.</p>
 </section>`;
@@ -637,7 +645,7 @@ V.me=()=>`<section class="fade">
  ${cmeaning([...me.stars])}
  <div class="card"><h3 style="font-size:18px">Your reliability</h3><div class="rel"><div><b>1/1</b><span>Showed up</span></div><div><b>5.0<small style="font-size:.6em;opacity:.7">/5</small></b><span>Respectful</span></div><div><b>100%</b><span>Looks like photos</span></div></div><div class="tiny">Builds with every real date. Cancel 24h ahead and it never counts against you.</div></div>
  ${me.photo?`<div class="card"><b>Your photos</b><div class="tiny" style="margin-top:4px">Matches see them in this order. Use the arrows to rearrange.</div>${picEditor()}</div>`:''}
- <div class="card"><b>Recently verified</b><div class="tiny" style="margin:4px 0">Live photo ${me.photoAt?fmtD(me.photoAt):'Dec 16, 2026'} · Next selfie check due ${fmtD(new Date((me.photoAt||new Date()).getTime()+182*864e5))}</div>${why('A fresh check twice a year keeps everyone honest. We\'ll remind you a week before it\'s due.')}</div>
+ ${installCard()}<div class="card"><b>Recently verified</b><div class="tiny" style="margin:4px 0">Live photo ${me.photoAt?fmtD(me.photoAt):'Dec 16, 2026'} · Next selfie check due ${fmtD(new Date((me.photoAt||new Date()).getTime()+182*864e5))}</div>${why('A fresh check twice a year keeps everyone honest. We\'ll remind you a week before it\'s due.')}</div>
  <div class="card"><b>Found your person?</b><p class="muted" style="margin:6px 0 12px">Leave together. You both join the Constellation, our wall of couples who met here.</p><button class="btn ghost small" data-together>We're leaving together</button></div>
  <button class="btn ghost" data-go="why">Why we're different</button>
  <button class="btn ghost" data-restart style="margin-top:10px">Start over (prototype)</button>
@@ -668,7 +676,26 @@ function arm(){const el=$('#top');if(!el)return;let x0=0,y0=0,dx=0,on=false;cons
 
 function spin(){const n=IDEAS.length,k=Math.floor(Math.random()*n),seg=360/n,target=360-(k*seg+seg/2);state.rot=state.rot-(state.rot%360)+360*5+target;const w=$('#wheel');w.style.transform=`rotate(${state.rot}deg)`;$('[data-spin],[data-respin]')?.setAttribute('disabled','');setTimeout(()=>{state.spinIdea=IDEAS[k];render()},still?50:4300)}
 
+// Add to Home Screen. Until Night Sky is in the app stores, the website installs like an app.
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(['welcome','me'].includes(state.view))render()});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Night Sky is on your home screen ✦');render()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/.test(navigator.userAgent);
+function installCard(){if(standalone())return'';
+ const share='<span class="k" aria-label="Share">⬆︎</span>',dots='<span class="k" aria-label="menu">⋮</span>';
+ const steps=isIOS()?(/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)
+   ?`<li>Tap the share button ${share} next to the address bar</li><li>Tap <b>Add to Home Screen</b> (scroll down if you don't see it)</li><li>Tap <b>Add</b></li>`
+   :`<li>Tap the share button ${share} at the bottom of Safari</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li>`)
+  :isAndroid()?`<li>Tap the menu ${dots} in the top corner of Chrome</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b></li><li>Tap <b>Install</b></li>`
+  :`<li>On your phone, open <b>nightskydating.com</b></li><li>iPhone: Safari share button ${share} → <b>Add to Home Screen</b></li><li>Android: Chrome menu ${dots} → <b>Add to Home screen</b></li>`;
+ return `<div class="card"><div class="inst"><img src="/apple-touch-icon.png" alt=""><div><b>Put Night Sky on your home screen</b><div class="tiny" style="margin-top:2px">It opens full screen like a regular app. No app store needed, and it's free.</div>
+  ${installEvt?'<button class="btn small" data-install style="margin-top:10px">Add to home screen</button>':`<ol class="muted">${steps}</ol>`}</div></div>
+  ${why('The app store versions are coming. Until then, this gets you the same app with one tap from your home screen.')}</div>`}
+
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('install' in d){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}return}
  if(d.go){if(d.go==='onboard')state.step=state.step||0;go(d.go)}
  else if(d.star){me.stars.has(d.star)?me.stars.delete(d.star):me.stars.size<3?me.stars.add(d.star):toast('Pick 3. Swap one out first.');keep()}
  else if(d.set){me[d.set]=d.v;keep()}
