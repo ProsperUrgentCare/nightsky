@@ -248,8 +248,8 @@ main{flex:1;padding:8px 18px 110px}
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   /* ── Backend: Supabase. The anon key is public by design; row-level security in the database protects everyone's data. ── */
-  const SB_URL = "__SB_URL__",
-    SB_KEY = "__SB_KEY__";
+  const SB_URL = "https://xnjoujrcrcgetkkafvec.supabase.co",
+    SB_KEY = "sb_publishable_YRrjwaTEePNSRzMdIT3m2A_Ri0mKtNO";
   const sb = window.supabase && !SB_URL.startsWith("__") ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
   const EMAIL_DOMAIN = "users.nightskydating.com"; // usernames sign in through an internal address; no email is ever sent there
   let uid = null;
@@ -443,6 +443,7 @@ main{flex:1;padding:8px 18px 110px}
       kids: c.kids || "",
       faith: c.faith || "",
       vibe: c.vibe || "",
+      budget: c.budget || "",
       pics: ph.map((x) => purl(x.path)),
       liveAt: ph.findIndex((x) => x.live),
       verified: monthYear(c.photo_at),
@@ -1184,7 +1185,7 @@ main{flex:1;padding:8px 18px 110px}
     return `<section class="fade result" style="padding-top:20px">
  ${constellation(["You", p.name, d.idea.t.split(" ")[0]], 360, 110)}
  <h1 style="font-size:32px">It's a date.</h1>
- <p class="muted" style="font-size:17px">${esc(p.name)} picked <b style="color:var(--ink)">${esc(fmtT(d.when))}</b></p>
+ <p class="muted" style="font-size:17px">${(dateRows.find((r) => r.id === d.id) || {}).times_by === uid ? esc(p.name) : "You"} picked <b style="color:var(--ink)">${esc(fmtT(d.when))}</b></p>
  <div class="card" style="text-align:left"><b>${esc(d.idea.t)}</b><div class="tiny">${esc(d.idea.d)} · ${esc(d.idea.b)}</div>${calBtns(k)}</div>
  <div class="card" style="text-align:left"><b>First date basics</b><ul class="muted" style="margin:8px 0 0;padding-left:20px"><li>Public place, always</li><li>Share your plan with a friend in one tap</li><li>Can't make it? Cancel 24h ahead and it won't count against you</li></ul></div>
  <div class="row"><button class="btn ghost" data-share="${k}">Share with a friend</button><button class="btn" data-go="dates">Done</button></div>
@@ -1385,7 +1386,14 @@ main{flex:1;padding:8px 18px 110px}
     scrollTo(0, 0);
   }
   function render() {
+    // Keep a half-typed chat message (and focus) when live updates redraw the screen.
+    const box = $("#msg"),
+      draft = box ? box.value : "",
+      focused = box && document.activeElement === box;
     app.innerHTML = V[state.view]();
+    const nb = $("#msg");
+    if (nb && draft) nb.value = draft;
+    if (nb && focused) nb.focus();
     const on = !!uid && me.onboarded && !NAVLESS.includes(state.view) && (!["why", "terms", "privacy"].includes(state.view) || state.tab);
     setNav(on);
     tick();
@@ -1615,8 +1623,49 @@ main{flex:1;padding:8px 18px 110px}
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (e) => onMsg(e.new))
       .on("postgres_changes", { event: "*", schema: "public", table: "matches" }, () => onMatchChange())
       .on("postgres_changes", { event: "*", schema: "public", table: "dates" }, (e) => onDateChange(e.new))
-      .subscribe();
+      .subscribe((st) => {
+        rtLive = st === "SUBSCRIBED";
+      });
   }
+  // Fallback when live updates can't connect (some networks block them): check quietly every 12 seconds.
+  let rtLive = false,
+    polling = false;
+  setInterval(async () => {
+    if (!uid || !me.onboarded || rtLive || polling || document.hidden) return;
+    polling = true;
+    try {
+      const seen = new Set(Object.values(chats).flat().map((m) => m.id)),
+        oldMatches = new Set(matches),
+        oldDates = new Map(dateRows.map((d) => [d.id, d.status + (d.idea ? 1 : 0)]));
+      await loadMatches();
+      await Promise.all([loadChats(), loadDates()]);
+      let changed = matches.some((id) => !oldMatches.has(id)) || matches.length !== oldMatches.size;
+      const fresh = matches.filter((id) => !oldMatches.has(id));
+      if (fresh.length) toast(`New match: ${person(fresh[0]).name}. Your stars aligned.`);
+      for (const [pid, list] of Object.entries(chats))
+        for (const m of list)
+          if (!seen.has(m.id)) {
+            changed = true;
+            if (!m.me && !(state.view === "chat" && state.person === pid)) {
+              seenMatches = false;
+              toast(`${person(pid).name}: ${m.t.slice(0, 60)}`);
+            }
+          }
+      for (const d of dateRows)
+        if (oldDates.get(d.id) !== d.status + (d.idea ? 1 : 0)) {
+          changed = true;
+          await onDateChange(d);
+        }
+      if (changed && !["onboard", "when", "check", "report", "account"].includes(state.view)) {
+        const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 40;
+        keep();
+        if (state.view === "chat" && atEnd) scrollTo(0, document.body.scrollHeight);
+      }
+    } catch (_) {
+    } finally {
+      polling = false;
+    }
+  }, 12000);
   const rerender = () => {
     if (["matches", "dates", "chat", "me", "tonight", "profile"].includes(state.view)) keep();
   };
@@ -1915,9 +1964,21 @@ main{flex:1;padding:8px 18px 110px}
     el.addEventListener("pointercancel", up);
   }
 
+  // Ideas that fit both budgets (the lower one wins) and either person's vibe; loosen only if nothing fits.
+  function fitIdeas() {
+    const p = person(state.person) || {},
+      cap = Math.min((me.budget || "$$$").length, (p.budget || "$$$").length),
+      vibes = [me.vibe, p.vibe].filter(Boolean),
+      all = IDEAS.map((x, i) => i),
+      cheap = all.filter((i) => IDEAS[i].b.length <= cap),
+      both = cheap.filter((i) => !vibes.length || vibes.includes(IDEAS[i].v));
+    return both.length ? both : cheap.length ? cheap : all;
+  }
   function spin(respin) {
     const n = IDEAS.length,
-      k = Math.floor(Math.random() * n),
+      ok = fitIdeas().filter((i) => !state.spinIdea || IDEAS[i].t !== state.spinIdea.t),
+      pool = ok.length ? ok : fitIdeas(),
+      k = pool[Math.floor(Math.random() * pool.length)],
       seg = 360 / n,
       target = 360 - (k * seg + seg / 2);
     state.rot = state.rot - (state.rot % 360) + 360 * 5 + target;
@@ -2366,7 +2427,12 @@ main{flex:1;padding:8px 18px 110px}
         const files = (await sb.storage.from("photos").list(uid)).data || [];
         await dropFiles(files.map((f) => `${uid}/${f.name}`));
         await rpc("delete_account");
-        await sb.auth.signOut().catch(() => {});
+        // The account is gone on the server, so just forget the session on this device.
+        try {
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith("sb-"))
+            .forEach((k) => localStorage.removeItem(k));
+        } catch (_) {}
         location.replace("/");
       })().catch(() => {});
     }
