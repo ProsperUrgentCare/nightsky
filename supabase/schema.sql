@@ -456,6 +456,7 @@ grant select, insert, update, delete on public.profiles to authenticated;
 grant select on public.likes, public.matches, public.dates, public.feedback, public.blocks to authenticated;
 grant select, insert on public.messages to authenticated;
 grant insert on public.reports to authenticated;
+grant usage on all sequences in schema public to authenticated;
 
 -- ───────────────────────── live updates and photos (Supabase-only pieces) ─────────────────────────
 
